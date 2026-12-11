@@ -1,0 +1,22 @@
+/* A technical evidence slide: authentic crops, white ground, restrained green. */
+#library-demo .library-demo-layout{position:absolute;inset:12svh 8vw 12svh;display:grid;grid-template-columns:.94fr 1.06fr;align-items:center;gap:7vw;color:var(--ink)}
+.library-demo-copy h2{margin:0 0 3svh;font:700 clamp(36px,4.1vw,66px)/1.06 var(--art,Arial,sans-serif);letter-spacing:-.045em}
+.library-demo-copy h2 em{font-family:var(--serif);font-weight:400}
+.library-demo-copy>p{max-width:29ch;margin:0;font-size:clamp(18px,1.6vw,24px);line-height:1.45}
+.library-demo-copy .library-demo-area{display:flex;flex-direction:column;gap:.25em;margin-top:5svh;color:#245c42;font-size:clamp(15px,1.2vw,19px)}
+.library-demo-area strong{font:650 clamp(40px,4.2vw,68px)/1.1 var(--art,Arial,sans-serif);letter-spacing:-.04em}
+.library-demo-area strong span{font-size:.55em}
+.library-demo-stack{position:relative;width:min(100%,64svh);aspect-ratio:1206/1151;justify-self:center;isolation:isolate}
+.library-demo-card{position:absolute;inset:0;margin:0;padding:12px;background:#fff;border:1px solid #cfddd4;border-radius:16px;box-shadow:0 14px 35px #163e2412;transition:transform .65s cubic-bezier(.22,.7,.25,1),opacity .65s ease;transform-origin:50% 85%}
+.library-demo-card[data-depth="0"]{z-index:3;opacity:1;transform:none}
+.library-demo-card[data-depth="1"]{z-index:2;opacity:.65;transform:translate(14px,10px) rotate(2deg) scale(.98)}
+.library-demo-card[data-depth="2"]{z-index:1;opacity:.4;transform:translate(-13px,19px) rotate(-2deg) scale(.96)}
+.library-demo-window{width:100%;aspect-ratio:1206/1051;display:grid;align-items:center;background:#f2f2f7;border-radius:8px;overflow:hidden}
+.library-demo-crop{position:relative;overflow:hidden;width:100%}
+.library-demo-crop img{position:absolute;left:0;top:0;display:block;width:100%;height:auto;max-width:none;transform:translateY(-18.6498856%)}
+.library-demo-card figcaption{display:flex;justify-content:space-between;gap:1em;padding:13px 4px 2px;font-size:clamp(14px,1.15vw,18px);font-weight:550}
+.library-demo-card figcaption>span:last-child{color:#54725d;font-variant-numeric:tabular-nums}
+body.r14.scene-active-library-demo :is(.phone-wrap,.stage,#plan-panel){opacity:0;pointer-events:none!important}
+.library-demo-reduced .library-demo-card{transition:none}
+@media(prefers-reduced-motion:reduce){.library-demo-card{transition:none}}
+@media(max-height:720px){#library-demo .library-demo-layout{inset:10svh 8vw 12svh}.library-demo-copy h2{font-size:clamp(34px,3.8vw,54px)}.library-demo-copy .library-demo-area{margin-top:3svh}}

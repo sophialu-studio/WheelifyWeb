@@ -1,0 +1,12 @@
+{
+  "family": "Archivo",
+  "weight": 700,
+  "subset": "Latin",
+  "format": "woff2",
+  "css_url": "https://fonts.googleapis.com/css2?family=Archivo:wght@700&display=swap",
+  "font_url": "https://fonts.gstatic.com/s/archivo/v25/k3k6o8UDI-1M0wlSV9XAw6lQkqWY8Q82sJaRE-NWIDdgffTT0zRZ9xdpBU7iVNRQ.woff2",
+  "license_url": "https://api.github.com/repos/google/fonts/contents/ofl/archivo/OFL.txt",
+  "license": "SIL OFL 1.1",
+  "sha256": "aae452db6d4c4517e88f85e2b11aa3d514d76892e08c4132523bb32ae2453073",
+  "bytes": 14488
+}

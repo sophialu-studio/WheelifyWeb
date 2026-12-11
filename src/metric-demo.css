@@ -1,0 +1,23 @@
+#metric-demo-overlay{position:fixed;inset:0;pointer-events:none;z-index:16}
+#metric-demo-overlay[hidden]{display:none}
+.metric-projection{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.intended-footprint{fill:#df805325;stroke:#b64e31;stroke-width:3;stroke-dasharray:8 6;opacity:0}
+.metric-motion-label{position:absolute;left:36%;top:34%;width:30%;font:500 clamp(18px,1.5vw,24px)/1.3 Arial,sans-serif;text-align:center;color:#23483b}
+.metric-motion-label.is-count{font:650 clamp(30px,3vw,48px)/1.1 var(--art);color:#a44932}
+.metric-demo-status{display:none}
+.walk-budget{border-top:1px solid #b9daca;padding-top:14px;margin-top:18px}
+.walk-budget strong{display:block;font:600 clamp(24px,2.4vw,36px)/1.1 var(--display)}
+.walk-budget span{display:block;font-size:16px;line-height:1.35;margin-top:8px}
+.walk-budget[hidden]{display:none}
+.coverage-legend{display:flex;align-items:center;gap:8px;font-size:15px}
+.coverage-legend i{width:12px;height:12px;border-radius:3px;background:#b8ded0;display:inline-block}
+.coverage-legend i:nth-of-type(2){background:#408e70;margin-left:12px}
+
+.sum-symbol{font-family:Georgia,serif;font-size:1.55em;font-weight:400;vertical-align:middle;margin-right:.2em}.distance-fraction sub{font-size:.6em;margin-left:.15em}
+
+/* Place the contact count immediately above its room closeup. */
+body:is([data-scene="metric-o"],[data-scene="metric-t"]) #metric-demo-overlay .metric-motion-label{left:36%;top:51%;width:26%}
+.coverage-map-label{position:absolute;transform:translate(-50%,-50%);padding:5px 9px;border-radius:4px;background:#ffffffed;color:#286c55;font:500 clamp(13px,1.1vw,17px)/1.2 Arial,sans-serif;white-space:nowrap;box-shadow:0 1px 5px #163c2312}
+.coverage-map-label[hidden]{display:none}
+
+.metric-annotation-detail{display:block;margin-top:10px;font:500 clamp(16px,1.35vw,20px)/1.35 Arial,sans-serif;color:#23483b}

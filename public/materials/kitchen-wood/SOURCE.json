@@ -1,0 +1,10 @@
+{
+  "asset": "Kitchen Wood",
+  "author": "Rob Tuytel",
+  "source": "https://polyhaven.com/a/kitchen_wood",
+  "metadata": "https://api.polyhaven.com/info/kitchen_wood",
+  "license": "CC0",
+  "licenseURL": "https://polyhaven.com/license",
+  "retrieved": "2026-12-07",
+  "use": "Natural grain and proper OpenGL normal/roughness for contemporary furniture. Diffuse grain is restrained and recolored at runtime for pale oak; original downloads retained. No source material lighting or shadow baked into floor."
+}

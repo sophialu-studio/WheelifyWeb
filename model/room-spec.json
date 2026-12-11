@@ -1,0 +1,13 @@
+{
+  "width": 3.21, "depth": 3.86,
+  "entrance": {"x":2.58,"z":0.25},
+  "provenance": "Footprints traced from video 285s. Bounds from floorplan labels, not UI summary. Heights and material detail are visual reconstruction, not measured scan geometry.",
+  "obstacles": [
+    {"id":"back-console","x":0.89,"z":0.32,"w":1.77,"d":0.62,"h":0.82},
+    {"id":"central-block","x":1.05,"z":1.77,"w":2.08,"d":1.44,"h":0.60},
+    {"id":"front-storage","x":0.31,"z":3.18,"w":0.61,"d":1.35,"h":1.25},
+    {"id":"right-upper","x":3.02,"z":1.53,"w":0.35,"d":0.95,"h":1.55},
+    {"id":"right-lower","x":2.86,"z":2.87,"w":0.68,"d":1.72,"h":0.83},
+    {"id":"right-projection","x":2.41,"z":2.86,"w":0.22,"d":0.54,"h":0.49}
+  ]
+}

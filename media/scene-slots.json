@@ -1,0 +1,89 @@
+{
+  "cover": {
+    "src": "media/native-r15/web/cover.png",
+    "note": "Optional static cover. No looping overview.",
+    "kind": "image",
+    "caption": "Wheelify \u00b7 captured app screen \u00b7 location concealed",
+    "playOnce": false
+  },
+  "scan": {
+    "src": "media/native-r15/web/scan.mp4",
+    "playOnce": true,
+    "start": 0,
+    "holdAt": null,
+    "note": "Record the smaller room scanning process. End on the completed scan. Guided playback waits for relevant footage and a reading hold; manual mode waits for the next gesture.",
+    "kind": "video",
+    "caption": "Room capture excerpt \u00b7 assessment below uses saved Room2",
+    "poster": "media/native-r15/web/scan-poster.png"
+  },
+  "plan": {
+    "src": "media/native-r15/web/plan.mp4",
+    "playOnce": true,
+    "start": 0,
+    "note": "Native floor-plan movement, followed by a matching held result.",
+    "kind": "video",
+    "caption": "Room2 \u00b7 recorded floor plan",
+    "poster": "media/native-r15/web/plan-poster.png",
+    "reducedPoster": "media/native-r15/web/plan-end.png"
+  },
+  "heatmap": {
+    "src": "media/native-r19/cared/heatmap.mp4",
+    "playOnce": true,
+    "start": 0,
+    "note": "Opens an already-computed Room2 heatmap. No claim that this clip shows computation. Component letters/order updated to CARED; corresponding native values preserved.",
+    "kind": "video",
+    "caption": "Room2 \u00b7 recorded accessibility field",
+    "poster": "media/native-r19/cared/heatmap-poster.png",
+    "reducedPoster": "media/native-r19/cared/heatmap-end.png"
+  },
+  "score": {
+    "src": "media/native-r19/cared/score.mp4",
+    "playOnce": true,
+    "start": 0,
+    "note": "Native Room2 model motion with the original assessment visible, followed by a held result. Component labels and order editorially updated to CARED; original corresponding values preserved.",
+    "kind": "video",
+    "caption": "Room2 \u00b7 recorded assessment before editing",
+    "poster": "media/native-r19/cared/score-poster.png",
+    "reducedPoster": "media/native-r19/cared/score-end.png"
+  },
+  "edit": {
+    "src": "media/native-r19/cared/edit.mp4",
+    "playOnce": true,
+    "start": 0,
+    "note": "Valid within-room furniture adjustment, then recalculation. No unsupported improvement claim. Component labels and order editorially updated to CARED; original corresponding values preserved.",
+    "kind": "video",
+    "caption": "Room2 \u00b7 recorded furniture adjustment and recalculation",
+    "poster": "media/native-r19/cared/edit-poster.png",
+    "reducedPoster": "media/native-r19/cared/edit-end.png"
+  },
+  "map": {
+    "src": "media/native-r19/cared/map.mp4",
+    "playOnce": true,
+    "start": 0,
+    "note": "Begins midway through authentic English typing, then cuts to the completed map attachment form. Chinese keyboard excluded. CARED labels/order updated; corresponding native values preserved.",
+    "kind": "video",
+    "caption": "Room accessibility information \u00b7 location concealed",
+    "poster": "media/native-r19/cared/map-poster.png",
+    "reducedPoster": "media/native-r19/cared/map-end.png"
+  },
+  "community": {
+    "src": "media/native-r15/web/community.mp4",
+    "playOnce": true,
+    "start": 0,
+    "note": "One second of native English typing, actual Post submission, then actual published Community feed. Intermediate navigation omitted and geographic map thumbnails concealed.",
+    "kind": "video",
+    "caption": "Sharing room accessibility \u00b7 location concealed",
+    "poster": "media/native-r15/web/community-poster.png",
+    "reducedPoster": "media/native-r15/web/community-end.png"
+  },
+  "doorway-results": {
+    "src": "media/native-r19/cared/doorway.mp4",
+    "kind": "video",
+    "playOnce": true,
+    "start": 0,
+    "caption": "Recorded doorway trials \u00b7 separate recalculation run",
+    "poster": "media/native-r19/cared/doorway-poster.png",
+    "reducedPoster": "media/native-r19/cared/doorway-end.png",
+    "note": "Actual separate recalculation result 5.1/10, then native target sequence ending at 20/20. Original status and recording indicator retained. Play once and hold. Component letters/order updated to CARED; corresponding native values preserved."
+  }
+}

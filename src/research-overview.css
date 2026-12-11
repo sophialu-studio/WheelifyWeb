@@ -1,0 +1,46 @@
+#research-overview{position:fixed;inset:8svh 44px 4svh;z-index:12;pointer-events:none}
+.research-overview{--ro-ink:#111a17;--ro-green:#174c32;--ro-mint:#e1f4d4;--ro-periwinkle:#d8d8ff;position:absolute;inset:0;background:#fff;color:var(--ro-ink);overflow:hidden;isolation:isolate;font-family:Arial,sans-serif;font-weight:700}
+.research-overview[hidden]{display:none!important}
+.research-overview.is-zooming{overflow:visible}
+.research-overview.is-handoff{background:transparent}
+.research-overview *{box-sizing:border-box}
+.research-overview .ro-board{position:absolute;inset:0;display:grid;grid-template-rows:minmax(105px,19%) minmax(66px,11%) 7% minmax(0,1fr) 38px;padding:0 2.2vw;transform-origin:center}
+.research-overview .ro-heading{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);align-items:center;gap:2vw;padding:0 0 1.2svh;border-top:2px solid var(--ro-ink)}
+.research-overview .ro-heading h2{font:600 clamp(35px,4.25vw,67px)/.96 var(--display);letter-spacing:-.025em;text-transform:none;margin:0;color:var(--ro-ink);max-width:none}
+.research-overview .ro-heading p{font:700 clamp(15px,1.38vw,23px)/1.25 Arial,sans-serif;letter-spacing:-.035em;border-left:2px solid var(--ro-ink);padding-left:1.5vw;margin:0}
+.research-overview .ro-components{display:grid;grid-template-columns:1fr 1.15fr 1.27fr 1.12fr 1.15fr;gap:0;position:relative;z-index:4;align-items:stretch;border-block:1px solid var(--ro-ink)}
+.research-overview .ro-component{position:relative;display:flex;align-items:center;gap:clamp(7px,1.05vw,16px);padding:8px clamp(8px,1.2vw,18px);border:0;border-right:1px solid #bcc7bf;background:#fff}
+.research-overview .ro-symbol{font:700 clamp(28px,2.7vw,42px)/.9 Arial,sans-serif;letter-spacing:-.06em;color:var(--ro-green);flex:none}
+.research-overview .ro-component-label{font-size:clamp(13px,1.4vw,21px);line-height:1.08;letter-spacing:-.04em;max-width:10ch}
+.research-overview .ro-acquired{display:none;position:absolute;right:5px;top:4px;font-size:13px;color:var(--ro-green)}
+.research-overview .ro-component:last-child{border-right:0}.research-overview .ro-component.is-acquired{background:#f1faed}
+.research-overview .ro-component.is-acquired .ro-acquired{display:block}
+.research-overview .ro-component.is-acquired .ro-symbol{color:var(--ro-green);-webkit-text-stroke:0}
+.research-overview .ro-connectors{position:relative;z-index:2}
+.research-overview .ro-connectors svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.research-overview .ro-connectors path{fill:none;stroke:var(--ro-green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.research-overview .ro-panels{display:grid;grid-template-columns:1.48fr 1fr;gap:14px;position:relative;min-height:0;isolation:isolate}
+.research-overview .ro-panel{position:relative;min-width:0;border:1px solid var(--ro-green);border-radius:4px;overflow:visible}
+.research-overview .ro-panel-general{background:var(--ro-mint);z-index:1}
+.research-overview .ro-panel-entrance{background:var(--ro-periwinkle);margin-left:0;z-index:2}
+.research-overview .ro-panel-copy{position:absolute;left:clamp(16px,1.7vw,28px);top:clamp(16px,2.3svh,26px);z-index:3;width:31%}
+.research-overview .ro-panel h3{font:600 clamp(26px,2.75vw,43px)/.99 var(--display);letter-spacing:-.025em;color:var(--ro-ink);margin:0;max-width:none}
+.research-overview .ro-panel p{font:700 clamp(12px,1.15vw,18px)/1.28 Arial,sans-serif;letter-spacing:-.03em;margin:14px 0 0;max-width:27ch}
+.research-overview .ro-panel-entrance .ro-panel-copy{width:33%}
+.research-overview .ro-panel-entrance h3{font-size:clamp(25px,2.45vw,39px)}
+.research-overview .ro-art{position:absolute;display:block;object-fit:contain;pointer-events:none;z-index:2;max-width:none}
+.research-overview .ro-art-general{width:82%;height:auto;aspect-ratio:3/2;right:-2%;top:-4%;bottom:auto;object-position:right top}
+.research-overview .ro-art-entrance{width:90%;height:auto;aspect-ratio:3/2;right:-2%;bottom:2%;object-position:right bottom}
+.research-overview .ro-output{position:absolute;left:clamp(16px,1.7vw,28px);bottom:24px;z-index:4;font-size:clamp(23px,2.7vw,39px);letter-spacing:.02em;line-height:1;color:var(--ro-green);background:#fff;border:1.5px solid var(--ro-green);padding:7px 10px}
+.research-overview .ro-output-state{display:block;font:700 clamp(9px,.76vw,12px)/1.15 Arial,sans-serif;letter-spacing:0;margin-top:6px;max-width:20ch}
+.research-overview .ro-output-state:empty{display:none}
+.research-overview .ro-footer{display:flex;align-items:center;justify-content:flex-end;gap:20px;position:relative;z-index:7;background:#fff;border-top:2px solid var(--ro-ink);font-size:clamp(11px,1.05vw,16px);line-height:1.15}
+.research-overview .ro-footer p{font:inherit;margin:0;max-width:none;letter-spacing:-.025em}
+.research-overview .ro-next{font-size:clamp(10px,.95vw,15px);color:var(--ro-green);white-space:nowrap}
+.research-overview .ro-zoom-plane{position:absolute;z-index:30;transform-origin:0 0;pointer-events:none}
+.research-overview .ro-zoom-plane>.ro-panel{width:100%;height:100%;margin:0;border-radius:0;overflow:visible}
+@media(max-width:1100px){.research-overview .ro-board{grid-template-rows:minmax(110px,19%) 78px 7% minmax(0,1fr) 42px;padding:0 2vw}.research-overview .ro-heading{grid-template-columns:minmax(0,3.2fr) minmax(0,1fr)}.research-overview .ro-heading h2{font-size:4.15vw}.research-overview .ro-components{gap:0}.research-overview .ro-component{padding:10px 8px;gap:8px}.research-overview .ro-symbol{font-size:32px}.research-overview .ro-component-label{font-size:14px}.research-overview .ro-panel-copy{width:32%}.research-overview .ro-panel h3{font-size:26px}.research-overview .ro-panel-entrance h3{font-size:26px}.research-overview .ro-art-general{width:81%;height:auto;right:-2%;top:-3%;bottom:auto}.research-overview .ro-art-entrance{width:94%;height:auto;right:-2%;bottom:4%}.research-overview .ro-panel p{font-size:13px;max-width:24ch}.research-overview .ro-output{bottom:22px;font-size:25px}.research-overview .ro-footer{font-size:11px;gap:10px}}
+@media(prefers-reduced-motion:reduce){.research-overview *{scroll-behavior:auto!important}}
+
+/* Separate doorway source from the shared C/A/R/D connector. */
+.research-overview .ro-connectors .ro-entrance-connector{stroke:#62508c}
