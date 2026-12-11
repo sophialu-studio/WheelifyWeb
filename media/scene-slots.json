@@ -11,7 +11,7 @@
     "playOnce": true,
     "start": 0,
     "holdAt": null,
-    "note": "Record the smaller room scanning process. End on the completed scan. Guided playback waits for relevant footage and a reading hold; manual mode waits for the next gesture.",
+    "note": "Ceiling and curtain scan followed by 2.5 seconds of native bed scanning, at original speed. Final frame holds1.3seconds. Assessment below uses saved Room2.",
     "kind": "video",
     "caption": "Room capture excerpt \u00b7 assessment below uses saved Room2",
     "poster": "media/native-r15/web/scan-poster.png"
@@ -84,6 +84,6 @@
     "caption": "Recorded doorway trials \u00b7 separate recalculation run",
     "poster": "media/native-r19/cared/doorway-poster.png",
     "reducedPoster": "media/native-r19/cared/doorway-end.png",
-    "note": "Actual separate recalculation result 5.1/10, then native target sequence ending at 20/20. Original status and recording indicator retained. Play once and hold. Component letters/order updated to CARED; corresponding native values preserved."
+    "note": "Actual separate recalculation result 5.1/10, then native target sequence ending at 20/20. Original status and recording indicator retained. Play once and hold. Component letters/order updated to CARED; corresponding native values preserved. Recalculation completion plays at1.5x; target selection at1.3x; final hold preserved."
   }
 }

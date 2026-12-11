@@ -15,8 +15,9 @@ export function timedTourProgress(ids,dwell,id,elapsed,ended=false){
 export function isAutoplayMediaBusy({relevant=false,visible=false,source='',paused=true,ended=false,error=null}={}){
  return relevant&&visible&&!!source&&!paused&&!ended&&!error;
 }
-export function createStoryAutoplay({ids,now=()=>performance.now(),advance,demo=()=>{},furnitureDemo=null,pauseClock=()=>false,busy=()=>false,onState=()=>{},dwell={},idleMs=8000,clickOnly=false,manualActive=()=>false}){
+export function createStoryAutoplay({ids,now=()=>performance.now(),advance,demo=()=>{},furnitureDemo=null,pauseClock=()=>false,busy=()=>false,onState=()=>{},dwell={},idleMs=8000,clickOnly=false,manualActive=()=>false,completionHold={}}){
  let started=false,enabled=false,reduced=false,hidden=false,ready=false,id=ids[0],elapsed=0,last=now(),idleUntil=0,touched=false,demoDone=false,ended=false;
+ let completionElapsed=0;
  let demoVersion=0,furniturePending=false,resultReadRemaining=0,busyWasActive=false,postBusyReadRemaining=0;
  const holds=new Set();
  const duration=()=>dwell[id]??8500;
@@ -24,7 +25,7 @@ export function createStoryAutoplay({ids,now=()=>performance.now(),advance,demo=
  const notify=()=>onState(state());
  function activity(){touched=true;demoVersion++;furniturePending=false;idleUntil=now()+idleMs;if(!clickOnly)elapsed=Math.min(elapsed,Math.max(0,duration()-3500));last=now();notify();}
  return{
-  begin(next){if(clickOnly&&next!=='home')started=true;demoVersion++;furniturePending=false;resultReadRemaining=0;busyWasActive=false;postBusyReadRemaining=0;id=next;ready=false;elapsed=0;touched=false;demoDone=false;ended=false;last=now();notify();},
+  begin(next){idleUntil=0;holds.clear();completionElapsed=0;if(clickOnly&&next!=='home')started=true;demoVersion++;furniturePending=false;resultReadRemaining=0;busyWasActive=false;postBusyReadRemaining=0;id=next;ready=false;elapsed=0;touched=false;demoDone=false;ended=false;last=now();notify();},
   reveal(next){if(next!==id)return;ready=true;last=now();notify();},
   enable(value){
    const restart=!!value&&ended;
@@ -57,7 +58,13 @@ export function createStoryAutoplay({ids,now=()=>performance.now(),advance,demo=
     // Stopwatch intervals include entrance motion. Only navigation is automated;
     // no slider demonstrations, playback changes or additional result holds.
     elapsed+=dt;
-    if(!ready||pauseClock()||elapsed<duration()||busy())return;
+    if(!ready||pauseClock())return;
+    const completion=completionHold[id];
+    if(completion){
+     if(!completion.complete()){completionElapsed=0;return;}
+     completionElapsed+=dt;
+     if(completionElapsed<completion.delay)return;
+    }else if(elapsed<duration()||busy())return;
     const index=ids.indexOf(id);
     if(index===ids.length-1){enabled=false;ended=true;notify();return;}
     ready=false;advance(ids[index+1]);notify();return;

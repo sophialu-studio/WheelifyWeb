@@ -14,7 +14,7 @@
 .application-contexts-scope{margin:0;padding-top:1.3svh;border-top:1px solid #174c3226;font-size:clamp(14px,1.08vw,17px);color:#43594e;line-height:1.35}
 /* Retain the preceding object's geometry, fade its visibility instead of relocating it. */
 body.r14.scene-active-application-contexts :is(.phone-wrap,.stage,#plan-panel){opacity:0;pointer-events:none!important}
-body.r14 .stage{transition:opacity .7s ease}
+body.r14 .stage{transition:opacity 0.538462s ease}
 @media (max-height:720px){#application-contexts .application-contexts-layout{inset:10svh 7vw 10svh;gap:2svh}.application-contexts-header h2{font-size:clamp(34px,3.8vw,52px)}.application-context-card>p{font-size:16px}}
 @media (prefers-reduced-motion:reduce){body.r14 .stage{transition:none}}
 body.r14.reduced .stage{transition:none}

@@ -10,6 +10,7 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const WALK_RATE=1.15;
 function beat(kind,from,to,duration,caption,extra={}){
  if((kind==='move'||kind==='turn')&&!extra.hold)duration=Math.round(duration/WALK_RATE);
+ if(kind==='move'&&!extra.hold&&distance(from,to)>0)duration=Math.round(duration/1.3);
  return {kind,from:copy(from),to:copy(to),duration,caption,
   distance:kind==='restart'?0:distance(from,to),illustrative:true,...extra};
 }

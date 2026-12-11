@@ -46,13 +46,15 @@ export function createStoryMotion({sections,onScene,onBeforeScene=()=>null,onRev
   if(!reduced){lenis=new Lenis({autoRaf:true,duration:1.2,lerp:0,easing:t=>Math.min(1,1.001-2**(-10*t)),smoothWheel:true,syncTouch:false,virtualScroll:({event})=>{
    if(event.type==='wheel'&&(event.ctrlKey||event.metaKey||excluded(event.target)||Math.abs(event.deltaX)>=Math.abs(event.deltaY)))return false;
    if(event.type==='wheel'&&!event.cancelable){if(pacedDesktop)return false;clearTimeout(wheelSnapTimer);lenis?.reset();navigationTarget=null;nativeInput=true;nativeOrigin=NaN;return false;}return true;
-  },prevent:node=>node.matches?.('dialog,[data-lenis-prevent]')});snap=new Snap(lenis,{type:'proximity',distanceThreshold:'45%',debounce:280,duration:.95,lerp:0});snap.addElements(sections,{align:'start'});
+  },prevent:node=>node.matches?.('dialog,[data-lenis-prevent]')});snap=new Snap(lenis,{type:'proximity',distanceThreshold:'45%',debounce:280,duration:.95 / 1.3,lerp:0});snap.addElements(sections,{align:'start'});
    // Eligible wheel input is consumed in capture before this vendor listener.
    const snapInput=snap.onSnapDebounced;lenis.off('virtual-scroll',snapInput);snap.onSnapDebounced=e=>{clearTimeout(wheelSnapTimer);if(e.event.type==='wheel'&&!e.event.ctrlKey&&!e.event.metaKey&&!excluded(e.event.target)){const owner=snap;wheelSnapTimer=setTimeout(()=>{if(owner===snap&&!blocked())owner.onSnap(e);},280);}};lenis.on('virtual-scroll',snap.onSnapDebounced);if(blocked()){snap.stop();lenis.stop();}}
  }
  function activate(index){const id=sections[index]?.id;if(!id||id===current)return;const previous=current;current=id;pacer.begin();const token=++epoch;clearTimeout(pending);clearTimeout(revealTimer);
+  const posterTransition=id.startsWith('overview')||previous.startsWith('overview');
+  document.body.dataset.posterTransition=String(posterTransition);
   const requestedExit=onBeforeScene(previous,id);
-  const exitMs=Number.isFinite(requestedExit)?Math.max(0,requestedExit):440;
+  const exitMs=Number.isFinite(requestedExit)?Math.max(0,requestedExit):(posterTransition?440:440 / 1.3);
   for(const panel of panels){panel.classList.remove('is-current');panel.inert=true;panel.setAttribute('aria-hidden','true');}
   delete document.body.dataset.motionWaiting;delete document.body.dataset.motionRecovered;document.body.classList.add('scene-transitioning');let committedAt=null,revealed=false;
   const reveal=()=>{if(token!==epoch||blocked()||revealed)return;
@@ -74,7 +76,7 @@ export function createStoryMotion({sections,onScene,onBeforeScene=()=>null,onRev
   };
   // The same accepted gesture completes the handoff. A brief breath follows
   // fade-out; only actual shared-object movement can extend the reveal wait.
-  const commit=()=>{if(token!==epoch||blocked())return;committedAt=performance.now();onScene(id);const p=panels[index];p.style.setProperty('--scene-enter-duration',`${reduced?0:SHARED_DURATION}ms`);p.inert=false;p.removeAttribute('aria-hidden');p.classList.add('is-current');if(reduced)reveal();else revealTimer=setTimeout(reveal,50);};
+  const commit=()=>{if(token!==epoch||blocked())return;committedAt=performance.now();onScene(id);const p=panels[index];p.style.setProperty('--scene-enter-duration',`${reduced?0:(posterTransition?1900:SHARED_DURATION)}ms`);p.inert=false;p.removeAttribute('aria-hidden');p.classList.add('is-current');if(reduced)reveal();else revealTimer=setTimeout(reveal,50);};
   if(reduced||token===1)commit();else pending=setTimeout(commit,exitMs);
  }
  function update(){if(innerWidth!==viewportWidth||innerHeight!==viewportHeight){resize();return;}let index=0;
@@ -84,7 +86,7 @@ export function createStoryMotion({sections,onScene,onBeforeScene=()=>null,onRev
   const max=document.documentElement.scrollHeight-innerHeight;document.getElementById('journey-progress').style.width=`${max>0?Math.max(0,Math.min(100,scrollY/max*100)):0}%`;
  }
  function excluded(target){return target?.closest?.('dialog,input,select,textarea,[contenteditable],[data-lenis-prevent]');}
- function settle(){clearTimeout(settleTimer);if(!nativeInput||touching||blocked()||reduced||!lenis||Math.abs(scrollY-nativeOrigin)<1)return;settleTimer=setTimeout(()=>{if(!nativeInput||touching||blocked())return;nativeInput=false;const target=sections.reduce((a,b)=>Math.abs(b.offsetTop-scrollY)<Math.abs(a.offsetTop-scrollY)?b:a);if(Math.abs(target.offsetTop-scrollY)<=innerHeight*.45){lenis.reset();lenis.scrollTo(target,{duration:.95});}},220);}
+ function settle(){clearTimeout(settleTimer);if(!nativeInput||touching||blocked()||reduced||!lenis||Math.abs(scrollY-nativeOrigin)<1)return;settleTimer=setTimeout(()=>{if(!nativeInput||touching||blocked())return;nativeInput=false;const target=sections.reduce((a,b)=>Math.abs(b.offsetTop-scrollY)<Math.abs(a.offsetTop-scrollY)?b:a);if(Math.abs(target.offsetTop-scrollY)<=innerHeight*.45){lenis.reset();lenis.scrollTo(target,{duration:.95 / 1.3});}},220);}
  function releaseToNative(){clearNativeTimers();pacer.reset();navigationTarget=null;lenis?.reset();nativeOrigin=scrollY;nativeInput=true;}
  function key(e){
   if(e.defaultPrevented||blocked()||excluded(e.target)||e.ctrlKey||e.metaKey||e.altKey||e.key===' '&&e.target.closest?.('button,a'))return;
@@ -97,7 +99,7 @@ export function createStoryMotion({sections,onScene,onBeforeScene=()=>null,onRev
  function touchStart(e){touching=true;clearTimeout(settleTimer);if(!excluded(e.target)&&!blocked())releaseToNative();}
  function touchEnd(){touching=false;settle();}
  function navigate(index,source=null){if(index<0||index>=sections.length||blocked())return;clearNativeTimers();navigationTarget=index;lenis?.reset();if(source&&sections[index].id!==current)onNavigate(sections[index].id,source);activate(index);
-  if(lenis)lenis.scrollTo(sections[index],{duration:1.2});else{sections[index].scrollIntoView({behavior:'instant'});update();}
+  if(lenis)lenis.scrollTo(sections[index],{duration:document.body.dataset.posterTransition==='true'?1.2:1.2 / 1.3});else{sections[index].scrollIntoView({behavior:'instant'});update();}
  }
  function wheel(e){
   // Zoom, horizontal gestures and control-owned scroll retain native behavior.

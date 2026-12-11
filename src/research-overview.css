@@ -44,3 +44,5 @@
 
 /* Separate doorway source from the shared C/A/R/D connector. */
 .research-overview .ro-connectors .ro-entrance-connector{stroke:#62508c}
+
+.research-overview .ro-title-letter{display:inline-block;transform-origin:50% 70%;text-decoration-line:underline;text-decoration-color:transparent;text-decoration-thickness:.055em;text-underline-offset:.1em}

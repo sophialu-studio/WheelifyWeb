@@ -2,7 +2,7 @@
 // These anchors describe the held Room2 result frame (1206 × 2622), not the
 // changing UI while a native recording plays or the browser simulation.
 const HEAT_ANCHORS=[['green',770/1206,875/2622,'#267947'],['yellow',724/1206,1080/2622,'#826c11'],['red',550/1206,1240/2622,'#a24534']];
-const FOCUS_MS=1100;
+const FOCUS_MS=1100 / 1.3;
 const ease=t=>t*t*(3-2*t);
 export function createNativeFraming({still,screen,video=screen?.querySelector('video'),overlay,notes,getScene=()=>document.body.dataset.scene,isSettled=()=>true}={}){
  let disposed=false,frame=null,until=0,last=null,activeKey=null,revealedScene=null;
@@ -19,7 +19,7 @@ export function createNativeFraming({still,screen,video=screen?.querySelector('v
   if(!focusStarted&&revealedScene!==getScene())return false;
   // Native actions remain fully framed. Pan only after the actual clip holds,
   // or when an authentic still is intentionally used for reduced/error mode.
-  return element===video?(mode()==='heatmap'&&video.currentTime>=Math.max(0,(video.duration||Infinity)-.65))||media.phase==='held'||media.held===true:
+  return element===video?(mode()==='heatmap'&&video.currentTime>=Math.max(0,(video.duration||Infinity)-1.65))||media.phase==='held'||media.held===true:
    media.phase==='image'||media.reduced||media.phase==='error'||media.phase==='held';
  }
  function drawLeaders(){
@@ -30,7 +30,7 @@ export function createNativeFraming({still,screen,video=screen?.querySelector('v
   const heading=notes.querySelector('.small-lead'),paragraph=notes.querySelector('.subtle');
   const rows=HEAT_ANCHORS.map(([key,nx,ny,color])=>{
    const label=notes.querySelector('.heat-callout.'+key);if(!label)return null;
-   return{label,color,point:{x:r.left+nx*r.width,y:r.top+ny*r.height},rect:label.getBoundingClientRect()};
+   return{label,color,order:HEAT_ANCHORS.findIndex(entry=>entry[0]===key),point:{x:r.left+nx*r.width,y:r.top+ny*r.height},rect:label.getBoundingClientRect()};
   }).filter(Boolean);
   // Source anchors stay on native pixels. Labels have their own readable rhythm
   // instead of inheriting the much tighter spacing inside the phone heatmap.
@@ -40,11 +40,13 @@ export function createNativeFraming({still,screen,video=screen?.querySelector('v
   const paragraphHeight=paragraph?.getBoundingClientRect().height??0;
   const overflow=Math.max(0,bottom+paragraphGap+paragraphHeight-(innerHeight-24));
   const shift=Math.min(overflow,Math.max(0,(rows[0]?.top??minimumTop)-minimumTop));
-  for(const {label,color,point,rect,top}of rows){
+  for(const {label,color,order,point,rect,top}of rows){
    const labelTop=top-shift,start=rect.left-16,startY=labelTop+rect.height/2,end=point.x;
    label.style.top=`${labelTop-box.top}px`;
    const bend=(start+end)/2,path=document.createElementNS(ns,'path');
    path.setAttribute('d',`M${start} ${startY}C${bend} ${startY} ${end+26} ${point.y} ${end} ${point.y}M${end+13} ${point.y-7}L${end} ${point.y}L${end+13} ${point.y+7}`);
+   const reveal=media.reduced?1:ease(Math.max(0,Math.min(1,(performance.now()-focusStart-order*300)/462)));
+   path.setAttribute('opacity',String(reveal));
    path.setAttribute('stroke',color);path.setAttribute('fill','none');path.setAttribute('stroke-width','2.5');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');overlay.append(path);
   }
   if(paragraph)paragraph.style.top=`${bottom-shift+paragraphGap-box.top}px`;

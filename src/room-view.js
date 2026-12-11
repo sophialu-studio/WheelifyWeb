@@ -1,5 +1,5 @@
 import {createWheelchairModel} from './wheelchair-model.js';
-import {SHARED_DURATION,sharedEase} from './shared-motion.js';
+import {SHARED_DURATION,sharedDuration,sharedEase} from './shared-motion.js';
 import * as THREE from 'three';
 import {createRoomGuide} from './room-guide.js';
 import {GLTFLoader} from '../public/vendor/GLTFLoader.js';
@@ -8,6 +8,7 @@ import {createRoomDepth} from './room-depth.js';
 import {RoomEnvironment} from '../public/vendor/RoomEnvironment.js';
 import {createSimulation,run,collides,footprint,normalizeFurnitureTransforms,transformedObstacles,furnitureTransformMatrix,pointInObstacle} from './simulation.js';
 export async function createRoomView(canvas,spec){
+ let firstFrameDone;const firstFrame=new Promise(resolve=>{firstFrameDone=resolve;});
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0,0);renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.shadowMap.type=THREE.VSMShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,1,.1,80);camera.position.set(.2,4.7,6.6);camera.lookAt(0,0,0);
@@ -305,7 +306,7 @@ export async function createRoomView(canvas,spec){
   const dt=lastRender?Math.min(.25,(now-lastRender)/1000):1/60;lastRender=now;const blend=1-Math.exp(-dt*5.3);
   flat=reduced||Math.abs(desiredFlat-flat)<.001?desiredFlat:flat+(desiredFlat-flat)*blend;
   abstraction=reduced||Math.abs(abstractionGoal-abstraction)<.001?abstractionGoal:abstraction+(abstractionGoal-abstraction)*blend;
-  if(viewportMotion){const t=reduced?1:Math.min(1,Math.max(0,(now-viewportMotion.start)/SHARED_DURATION)),k=sharedEase(t);for(const key of ['x','y','w','h'])viewport[key]=viewportMotion.from[key]+(viewportGoal[key]-viewportMotion.from[key])*k;if(t===1)viewportMotion=null;}
+  if(viewportMotion){const t=reduced?1:Math.min(1,Math.max(0,(now-viewportMotion.start)/sharedDuration())),k=sharedEase(t);for(const key of ['x','y','w','h'])viewport[key]=viewportMotion.from[key]+(viewportGoal[key]-viewportMotion.from[key])*k;if(t===1)viewportMotion=null;}
   camera.clearViewOffset();camera.aspect=viewport.w/viewport.h;camera.updateProjectionMatrix();
   renderer.setViewport(viewport.x,innerHeight-viewport.y-viewport.h,viewport.w,viewport.h);
   cameraTarget.set(.2*(1-flat)+.001*flat,4.7+flat*4.5,6.6*(1-flat)+.001*flat);
@@ -333,7 +334,7 @@ export async function createRoomView(canvas,spec){
    metricLook.set(0,0,0);metricGoal.set(0,radius,.001);
   }
   if(metricMotion){
-   const t=reduced?1:Math.min(1,Math.max(0,(now-metricMotion.start)/SHARED_DURATION)),k=sharedEase(t);
+   const t=reduced?1:Math.min(1,Math.max(0,(now-metricMotion.start)/sharedDuration())),k=sharedEase(t);
    camera.position.lerpVectors(metricMotion.fromCamera,metricGoal,k);cameraLook.lerpVectors(metricMotion.fromLook,metricLook,k);
    for(const kind of ['collision','coverage','rotation'])metricWeights[kind]=metricMotion.fromWeights[kind]+((metricFocus===kind?1:0)-metricMotion.fromWeights[kind])*k;
    if(t===1)metricMotion=null;
@@ -382,7 +383,7 @@ export async function createRoomView(canvas,spec){
   const x=Math.max(0,Math.min(viewport.x,left-12)),y=Math.max(0,Math.min(viewport.y,top-12));
   renderViewport={x,y,w:Math.max(1,Math.min(innerWidth,Math.max(viewport.x+viewport.w,right+12))-x),h:Math.max(1,Math.min(innerHeight,Math.max(viewport.y+viewport.h,bottom+12))-y)};
   camera.setViewOffset(viewport.w,viewport.h,renderViewport.x-viewport.x,renderViewport.y-viewport.y,renderViewport.w,renderViewport.h);
-  depth.render(renderViewport,[overlay,contactLayer]);guideListener?.();camera.position.copy(viewPosition);camera.lookAt(cameraLook);
+  depth.render(renderViewport,[overlay,contactLayer]);firstFrameDone?.();firstFrameDone=null;guideListener?.();camera.position.copy(viewPosition);camera.lookAt(cameraLook);
   const settling=!!metricMotion||!!viewportMotion||Object.keys(viewport).some(k=>Math.abs(viewport[k]-viewportGoal[k])>.15)||Math.abs(abstraction-abstractionGoal)>.001||Math.abs(flat-desiredFlat)>.0001||camera.position.distanceTo(cameraTarget)>.001||Math.abs(root.rotation.y-ry)>.0001||Math.abs(root.rotation.x-rx)>.0001;
   if(!reduced&&(transition||furnitureMotion||settling||guideAnimating||geometryReveal||Math.abs(pointerYaw-yawGoal)>.00005||Math.abs(pointerPitch-pitchGoal)>.00005))frame=requestAnimationFrame(render);
  }
@@ -397,6 +398,7 @@ export async function createRoomView(canvas,spec){
  document.addEventListener('visibilitychange',visibility);
  invalidate();
  return{
+  firstFrame,
   revealGeometry(onProgress){geometryComplete=false;geometryProgress=0;geometryReveal={start:performance.now(),onProgress};invalidate();},
   isDetailAnimating(){return !!geometryReveal;},
   setPointerEnabled(value){if(pointerEnabled!==value){pointerEnabled=value;pointerLeave();}},

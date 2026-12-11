@@ -48,7 +48,7 @@ export function createNativeMedia({video,still,caption,slots,canPlay=()=>true,on
   // The actual incoming frame is visible underneath before this dissolve.
   // Its opaque background keeps the device covered throughout the fade.
   handoffAnimation?.cancel();
-  const current=handoff,animation=handoff.animate([{opacity:1},{opacity:0}],{duration:280,easing:'ease-out',fill:'forwards'});
+  const current=handoff,animation=handoff.animate([{opacity:1},{opacity:0}],{duration:280 / 1.3,easing:'ease-out',fill:'forwards'});
   handoffAnimation=animation;
   animation.finished.then(()=>{if(handoff===current&&handoffAnimation===animation)clearHandoff();},()=>{});
  }

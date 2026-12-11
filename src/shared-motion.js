@@ -1,6 +1,7 @@
 // One duration/curve for the persistent phone, room viewport and entering copy.
 // A cubic with equally spaced x controls is smoothstep in elapsed time.
-export const SHARED_DURATION = 1900;
+export const SHARED_DURATION = 1900 / 1.3;
+export const sharedDuration = () => globalThis.document?.body?.dataset?.posterTransition === 'true' ? 1900 : SHARED_DURATION;
 export const SHARED_EASING = 'cubic-bezier(.333333,0,.666667,1)';
 export const sharedEase = t => t * t * (3 - 2 * t);
 
@@ -22,11 +23,11 @@ export function createPhoneMotion(element) {
    const current = element.animate([
     {transform:`translate3d(${dx}px,${dy}px,0) scale(${scale})`,opacity:before.opacity},
     {transform:'translate3d(0,0,0) scale(1)',opacity}
-   ], {duration:SHARED_DURATION,easing:SHARED_EASING});
+   ], {duration:sharedDuration(),easing:SHARED_EASING});
    animation = current;
    current.finished.then(()=>{if(animation===current)animation=null;},()=>{if(animation===current)animation=null;});
   },
-  fadeOut(reduced = false, duration = 440) {
+  fadeOut(reduced = false, duration = 440 / 1.3) {
    cancel();if(reduced||document.hidden)return 0;
    const current=element.animate([{opacity:getComputedStyle(element).opacity},{opacity:0}],{duration,easing:SHARED_EASING,fill:'forwards'});
    animation=current;
@@ -34,7 +35,7 @@ export function createPhoneMotion(element) {
    return duration;
   },
   cancel,
-  progress: () => !animation ? 1 : Math.max(0,Math.min(1,Number(animation.currentTime||0)/SHARED_DURATION)),
+  progress: () => !animation ? 1 : Math.max(0,Math.min(1,Number(animation.currentTime||0)/sharedDuration())),
   settled: () => !animation || animation.playState === 'finished'
  };
 }

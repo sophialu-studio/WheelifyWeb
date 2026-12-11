@@ -90,14 +90,14 @@
 .r14 #phone-image,.r14 #phone-video{object-position:center top;border-radius:0}
 
 /* A quiet annotation follows the completed native community action. */
-.native-observation-ring{position:absolute;inset:0 0 auto;width:100%;height:auto;z-index:12;pointer-events:none;opacity:0;transition:opacity .65s ease}
+.native-observation-ring{position:absolute;inset:0 0 auto;width:100%;height:auto;z-index:12;pointer-events:none;opacity:0;transition:opacity 0.5s ease}
 .native-observation-ring rect{fill:none;stroke:#267c65;stroke-width:5}
-.native-observation-note{opacity:0;transform:translateY(7px);transition:opacity .65s ease,transform .65s ease;font-size:clamp(16px,1.5vw,22px);max-width:29ch;color:#456456;margin-top:30px}
+.native-observation-note{opacity:0;transform:translateY(7px);transition:opacity 0.5s ease,transform 0.5s ease;font-size:clamp(16px,1.5vw,22px);max-width:29ch;color:#456456;margin-top:30px}
 .native-observation-note strong{color:#173f35}
 body[data-scene=community][data-native-phase=held] .native-observation-ring,body[data-scene=community][data-native-phase=held] .native-observation-note{opacity:1;transform:none}
 body.reduced[data-scene=community] .native-observation-ring,body.reduced[data-scene=community] .native-observation-note{opacity:1;transform:none;transition:none}
 
-.heatmap-notes .heat-callout,.heatmap-notes>.subtle{opacity:0;transition:opacity .6s ease}
+.heatmap-notes .heat-callout,.heatmap-notes>.subtle{opacity:0;transition:opacity 0.461538s ease}
 .heatmap-notes[data-native-ready=true] .heat-callout,.heatmap-notes[data-native-ready=true]>.subtle{opacity:1}
 
 /* Native extraction: lift the whole phone to the map, then copy outward.
@@ -181,14 +181,20 @@ body.reduced[data-scene=community] .native-observation-ring,body.reduced[data-sc
 
 /* Completion-driven connection; the native phone and existing copy stay still. */
 #target-heatmap-link{position:absolute;inset:0;pointer-events:none;z-index:7;visibility:hidden;opacity:0}
-#target-heatmap-link[data-visible=true]{visibility:visible;opacity:1;transition:opacity .7s ease}
+#target-heatmap-link[data-visible=true]{visibility:visible;opacity:1;transition:opacity 0.538462s ease}
 #target-heatmap-link svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #target-heatmap-link path{fill:none;stroke:#27775d;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 #target-heatmap-link [data-link-path]{stroke-dasharray:1;stroke-dashoffset:1}
-#target-heatmap-link[data-visible=true] [data-link-path]{stroke-dashoffset:0;transition:stroke-dashoffset 1s cubic-bezier(.333333,0,.666667,1)}
+#target-heatmap-link[data-visible=true] [data-link-path]{stroke-dashoffset:0;transition:stroke-dashoffset 0.769231s cubic-bezier(.333333,0,.666667,1)}
 #target-heatmap-link [data-link-head]{opacity:0}
-#target-heatmap-link[data-visible=true] [data-link-head]{opacity:1;transition:opacity .25s .7s}
+#target-heatmap-link[data-visible=true] [data-link-head]{opacity:1;transition:opacity 0.192308s 0.538462s}
 #target-heatmap-link [data-link-label]{position:absolute;margin:0;font-size:clamp(22px,1.9vw,30px);line-height:1.26;font-weight:600;letter-spacing:-.02em;color:#1c624c;max-width:23ch}
 #target-heatmap-link[data-reduced=true],#target-heatmap-link[data-reduced=true] path{transition:none!important}
 
 #target-heatmap-link{position:fixed;z-index:17}
+
+/* Reveal heatmap explanations in green/yellow/red order; reset without delay. */
+.heatmap-notes .heat-callout{transition-delay:0s}
+.heatmap-notes[data-native-ready=true] .heat-callout.green{transition-delay:0s}
+.heatmap-notes[data-native-ready=true] .heat-callout.yellow{transition-delay:.3s}
+.heatmap-notes[data-native-ready=true] .heat-callout.red{transition-delay:.6s}

@@ -27,7 +27,7 @@ export function createLibraryDemo({host,reduced=false,doc=host?.ownerDocument,wi
  const cards=[...host.querySelectorAll('[data-shot]')];
  const ready=cards.map(()=>false);
  let active=false,revealed=false,disposed=false,index=0,elapsed=0,last=null,frame=null;
- const HOLD=2500,TRANSITION=650;
+ const HOLDS=[1500,1800],TRANSITION=650 / 1.3;
  function paint(){
   host.classList.toggle('library-demo-reduced',reduced);
   cards.forEach((card,i)=>{
@@ -44,7 +44,7 @@ export function createLibraryDemo({host,reduced=false,doc=host?.ownerDocument,wi
   if(!canRun()){last=null;return;}
   if(last!==null)elapsed+=Math.max(0,now-last);
   last=now;
-  if(elapsed>=HOLD+(index?TRANSITION:0)&&ready[index+1]){index++;elapsed=0;paint();}
+  if(elapsed>=HOLDS[index]+(index?TRANSITION:0)&&ready[index+1]){index++;elapsed=0;paint();}
   schedule();
  }
  function visibility(){stop();schedule();}

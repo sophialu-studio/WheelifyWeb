@@ -24,7 +24,7 @@ export function createResearchOverview({host, reduced = false}) {
   root.innerHTML = `
     <div class="ro-board">
       <header class="ro-heading">
-        <h2>Wheelify<br><span class="ro-algorithm-title">CARED Scoring Algorithm</span></h2>
+        <h2>Wheelify<br><span class="ro-algorithm-title"><span aria-label="CARED">${[...'CARED'].map(letter=>`<span class="ro-title-letter" aria-hidden="true">${letter}</span>`).join('')}</span> Scoring Algorithm</span></h2>
         <p class="cared-subtitle"><span>Two complementary simulations</span><span>5 scoring components</span></p>
       </header>
       <div class="ro-components" aria-label="Components and their simulation sources">
@@ -79,7 +79,8 @@ export function createResearchOverview({host, reduced = false}) {
       return;
     }
     const token = generation;
-    const animation = node.animate(frames, {duration, delay, easing, fill:'both'});
+    const rate = 1; // All poster choreography retains original timing.
+    const animation = node.animate(frames, {duration:duration/rate, delay:delay/rate, easing, fill:'both'});
     animations.add(animation);
     if (document.hidden) animation.pause();
     animation.finished.then(() => {
@@ -97,6 +98,8 @@ export function createResearchOverview({host, reduced = false}) {
 
   function paint(id) {
     root.dataset.overview = id;
+    root.querySelectorAll('.ro-component').forEach(node=>{node.style.backgroundColor='';});
+    root.querySelectorAll('.ro-title-letter').forEach(node=>{node.style.color='';});
     const generalDone = id !== 'overview';
     const entranceDone = id === 'overview-results';
     root.querySelectorAll('.ro-component').forEach(node => {
@@ -175,6 +178,27 @@ export function createResearchOverview({host, reduced = false}) {
     return null;
   }
 
+  function highlightComponents(startDelay) {
+      const letters = root.querySelectorAll('.ro-title-letter');
+      root.querySelectorAll('.ro-component').forEach((component,i)=>{
+        const delay=startDelay+i*1800;
+        // One active pair: 450ms highlight, 900ms hold, 300ms clear,
+        // then 150ms of quiet before the next component.
+        animate(component,[
+          {backgroundColor:'#ffffff',offset:0},
+          {backgroundColor:'#dceecf',offset:450/1650},
+          {backgroundColor:'#dceecf',offset:1350/1650},
+          {backgroundColor:'#ffffff',offset:1}
+        ],1650,delay,undefined,'linear');
+        animate(letters[i],[
+          {color:'#111a17',transform:'scale(1)',textDecorationColor:'transparent',textShadow:'0 0 0 transparent',offset:0},
+          {color:'#174c32',transform:'scale(1.14)',textDecorationColor:'#174c32',textShadow:'0 2px 5px rgba(23,76,50,.24)',offset:450/1650},
+          {color:'#174c32',transform:'scale(1.14)',textDecorationColor:'#174c32',textShadow:'0 2px 5px rgba(23,76,50,.24)',offset:1350/1650},
+          {color:'#111a17',transform:'scale(1)',textDecorationColor:'transparent',textShadow:'0 0 0 transparent',offset:1}
+        ],1650,delay,undefined,'linear');
+      });
+  }
+
   function setScene(id, previous = scene) {
     if (disposed) return;
     if (outgoing && outgoing.to === id && outgoing.from === previous && !reduced) {
@@ -204,6 +228,7 @@ export function createResearchOverview({host, reduced = false}) {
     const zoom = returnPanel && zoomPlane(returnPanel);
     if (zoom) {
       transition = {from:previous,to:id,kind:'contract'};
+      if(id === 'overview') highlightComponents(ZOOM_DURATION+150);
       animate(board,[{opacity:0},{opacity:1}],660,180,undefined,FADE_EASE);
       animate(zoom.plane,[{transform:zoom.expanded},{transform:'none'}],ZOOM_DURATION,0,undefined,ZOOM_EASE);
       animate(zoom.plane,[{opacity:1},{opacity:0}],280,ZOOM_DURATION-180,()=>{
@@ -216,13 +241,29 @@ export function createResearchOverview({host, reduced = false}) {
     // measures travel as one readable strip, never five competing animations.
     // Return zooms above deliberately retain their separate inverse choreography.
     const stripX=outsideViewport(components,-1),greenX=outsideViewport(general,-1),purpleX=outsideViewport(entrance,1);
-    if (previous === 'home') animate(board,[{transform:'translateY(12vh)'},{transform:'none'}],1020);
-    animate(heading,[{opacity:0},{opacity:1}],860,0,undefined,FADE_EASE);
-    animate(components,[{opacity:0,transform:`translateX(${stripX}px)`},{opacity:1,transform:'none'}],960,70);
-    animate(general,[{opacity:0,transform:`translateX(${greenX}px)`},{opacity:1,transform:'none'}],1020,150);
-    animate(entrance,[{opacity:0,transform:`translateX(${purpleX}px)`},{opacity:1,transform:'none'}],1020,220,()=>{transition=null;});
-    animate(connectors,[{opacity:0},{opacity:1}],440,360);
-    animate(footer,[{opacity:0},{opacity:1}],400,550);
+    if (id === 'overview') {
+      // Upper section first. Native WAAPI backwards fill hides later layers
+      // immediately, including during their scheduled delay; no flash of boxes.
+      animate(heading,[{opacity:0,transform:`translateX(${stripX}px)`},{opacity:1,transform:'none'}],960,70,undefined,ENTRY_EASE);
+      animate(components,[{opacity:0,transform:`translateX(${stripX}px)`},{opacity:1,transform:'none'}],960,70);
+      highlightComponents(1150); // Last highlight clears at 10000ms.
+      const greenArrow=root.querySelector('.ro-general-connector');
+      const purpleArrow=root.querySelector('.ro-entrance-connector');
+      for(const arrow of [greenArrow,purpleArrow])arrow.setAttribute('pathLength','1');
+      const arrowFrames=[{opacity:0,strokeDasharray:'1',strokeDashoffset:1},{opacity:1,strokeDasharray:'1',strokeDashoffset:0}];
+      animate(greenArrow,arrowFrames,650,10000,undefined,FADE_EASE);
+      animate(general,[{opacity:0,transform:`translateX(${greenX}px)`},{opacity:1,transform:'none'}],1100,10800);
+      animate(purpleArrow,arrowFrames,650,12080,undefined,FADE_EASE);
+      animate(entrance,[{opacity:0,transform:`translateX(${purpleX}px)`},{opacity:1,transform:'none'}],1100,12880);
+      animate(footer,[{opacity:0},{opacity:1}],500,13980,()=>{transition=null;},FADE_EASE);
+    } else {
+      animate(heading,[{opacity:0},{opacity:1}],860,0,undefined,FADE_EASE);
+      animate(components,[{opacity:0,transform:`translateX(${stripX}px)`},{opacity:1,transform:'none'}],960,70);
+      animate(general,[{opacity:0,transform:`translateX(${greenX}px)`},{opacity:1,transform:'none'}],1020,150);
+      animate(entrance,[{opacity:0,transform:`translateX(${purpleX}px)`},{opacity:1,transform:'none'}],1020,220,()=>{transition=null;});
+      animate(connectors,[{opacity:0},{opacity:1}],440,360);
+      animate(footer,[{opacity:0},{opacity:1}],400,550);
+    }
   }
 
   function onResize() {

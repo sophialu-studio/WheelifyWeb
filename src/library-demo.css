@@ -7,7 +7,7 @@
 .library-demo-area strong{font:650 clamp(40px,4.2vw,68px)/1.1 var(--art,Arial,sans-serif);letter-spacing:-.04em}
 .library-demo-area strong span{font-size:.55em}
 .library-demo-stack{position:relative;width:min(100%,64svh);aspect-ratio:1206/1151;justify-self:center;isolation:isolate}
-.library-demo-card{position:absolute;inset:0;margin:0;padding:12px;background:#fff;border:1px solid #cfddd4;border-radius:16px;box-shadow:0 14px 35px #163e2412;transition:transform .65s cubic-bezier(.22,.7,.25,1),opacity .65s ease;transform-origin:50% 85%}
+.library-demo-card{position:absolute;inset:0;margin:0;padding:12px;background:#fff;border:1px solid #cfddd4;border-radius:16px;box-shadow:0 14px 35px #163e2412;transition:transform 0.5s cubic-bezier(.22,.7,.25,1),opacity 0.5s ease;transform-origin:50% 85%}
 .library-demo-card[data-depth="0"]{z-index:3;opacity:1;transform:none}
 .library-demo-card[data-depth="1"]{z-index:2;opacity:.65;transform:translate(14px,10px) rotate(2deg) scale(.98)}
 .library-demo-card[data-depth="2"]{z-index:1;opacity:.4;transform:translate(-13px,19px) rotate(-2deg) scale(.96)}

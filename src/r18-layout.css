@@ -48,7 +48,9 @@
  body.r14.scene-active-blocked #blocked .research-note {left:8%;top:55%;width:92%;padding:17px 19px}
  body.r14.scene-active-blocked #blocked .research-note p {font-size:15px;line-height:1.4;margin-top:9px}
  body.r14.scene-active-blocked .stage .room-frame {left:45%;top:49%;width:32%;height:31%}
- body.r14.scene-active-restart #restart .plan-intro {left:4%;top:12%;width:30%}
+ body.r14.scene-active-restart #restart .plan-intro {left:5.5%;top:12%;width:31.5%;text-align:center}
+ body.r14.scene-active-restart #restart .plan-intro>.display-lead {font-size:clamp(32px,3.1vw,48px);line-height:1.08;margin:0}
+ body.r14.scene-active-restart #restart .probability {justify-content:center}
  body.r14.scene-active-restart .probability {gap:9px;margin-bottom:16px}
  body.r14.scene-active-restart .probability span {padding:8px 10px;font-size:12px}
 }

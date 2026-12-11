@@ -59,7 +59,7 @@ export function createPlanExtraction({panel,map,caption,video,still,phoneProgres
   map.style.transformOrigin=`${target.left-box.left}px ${target.top-box.top}px`;
   map.style.opacity='1';panel.dataset.extracting='moving';phase='moving';lastTick=null;
   try{
-   const current=map.animate([{transform,opacity:.93},{transform:'translate3d(0,0,0) scale(1)',opacity:1}],{duration:1450,easing:SHARED_EASING,fill:'both'});
+   const current=map.animate([{transform,opacity:.93},{transform:'translate3d(0,0,0) scale(1)',opacity:1}],{duration:1450 / 1.3,easing:SHARED_EASING,fill:'both'});
    motion=current;
    current.finished.then(()=>{if(!disposed&&token===epoch&&motion===current)complete();},()=>{if(!disposed&&token===epoch&&motion===current)complete('cancelled');});
   }catch{complete('animation-unavailable');}

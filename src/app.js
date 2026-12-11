@@ -76,6 +76,7 @@ function tick(now){
  const a=animation,event=a.events[a.index];if(!event){animation=null;a.done?.();return;}
  if(a.start===null)a.start=now;
  const t=Math.min(1,(now-a.start)/(event.duration||1000)),state=eventPose(event,t);pose(state.p,state.alpha);
+ if(a.status==='#walk-status'&&a.events.slice(a.index+1).reduce((sum,e)=>sum+e.duration,0)+(1-t)*event.duration<=1000)$('#walk-budget').hidden=false;
  const out=$(a.status);if(out&&event.caption)out.textContent=event.caption;if(event.illustrative)metricDemo.setEvent({...event,progress:t,...(event.visualSweep?{displayPose:state.p}:{})});
  if(event.kind!=='restart'&&event.kind!=='turn'&&state.alpha>.98){
   if(now-lastTraceAt>75){const copy=visibleSegments.map(s=>s.slice());if(!copy.length)copy.push([event.from]);copy.at(-1).push(state.p);traces(copy);lastTraceAt=now;}
@@ -203,7 +204,8 @@ function selectEntranceMetricTrials(trials){
  return chosen;
 }
 function revealed(id){libraryDemo.reveal(id);targetHeatmapLink.reveal(id);nativeFraming.reveal(id);overview.revealed(id);componentBands.revealed(id);autoplay?.reveal(id);if(id==='heatmap')alignHeatmap();if(id!==scene||document.hidden)return;if(scene==='space')room?.revealGeometry(p=>plan.setGeometryProgress(p));if(scene==='walk')startWalk();if(scene==='restart')startRestart();if(scene==='entrance')showEntrance();if(scene==='metric-o'){resetViews();pose(collisionDemo.start);play(collisionDemo.events,'#collision-status');}if(scene==='metric-t'){resetViews();pose(rotationDemo.start);play(rotationDemo.events, '#rotation-status');}if(scene==='metric-c'){resetViews();coverage([walkthrough.start,...walkthrough.walkEvents.map(e=>e.to),...walkthrough.restartEvents.map(e=>e.to)].filter(Boolean));}if(scene==='metric-d'){resetViews();const trials=walkthrough.entranceResult.trials;const chosen=selectEntranceMetricTrials(trials);metricDemo.setEvent({targets:chosen.map(t=>({...t.target,reached:t.reached})),caption:'Independent trials from the doorway'});}if(scene==='metric-e'){resetViews();pose(collisionDemo.start);const events=collisionDemo.events.map((e,i)=>({...e,annotation:undefined,caption:i===2?'Completed '+collisionDemo.acceptedDistance.toFixed(2)+' m of the intended 0.40 m':'Intended step: 0.40 m',distanceDemo:{start:collisionDemo.start,contact:collisionDemo.contact,proposed:collisionDemo.proposed}}));play(events,'#distance-status');}}
-$('#walk-replay').addEventListener('click',startWalk);$('#restart-replay').addEventListener('click',startRestart);
+function replayCurrent(action){autoplay?.begin(scene);action();autoplay?.reveal(scene);}
+$('#walk-replay').addEventListener('click',()=>replayCurrent(startWalk));$('#restart-replay').addEventListener('click',()=>replayCurrent(startRestart));
 const defaults={d:.4,c:.55,e:.4,o:.65,t:.45},values={...defaults};
 // CARED is the public vocabulary; legacy keys preserve the tested simulation contract.
 const caredSymbol={o:'C',c:'A',t:'R',d:'E',e:'D'};
@@ -232,6 +234,8 @@ function applyFurniturePose(poses){
 }
 function syncRecordedFurniture({key,time}){
  if(key!=='edit'||scene!=='rearrange'||furnitureUserControlled)return;
+ // Map the shortened native pause back to the original choreography clock.
+ time=time<6?time:time+1.6;
  furnitureDemoTime=time;const sample=sampleFurnitureDemo(time,{reduced});applyFurniturePose(sample.transforms);
  if($('#furniture-demo-status').textContent!==sample.stage)$('#furniture-demo-status').textContent=sample.stage;
  furnitureResults.syncRecorded({time,resultVisible:sample.resultVisible});
@@ -286,10 +290,10 @@ $('#motion-toggle').addEventListener('click',()=>setMotion(!reduced));matchMedia
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pausePlayback();pauseFlower();}else{resumePlayback();resumeFlower();}});
 window.__wheelify={scene,roomState,ready:false,getPose:()=>paintedPose,getRoomPose:()=>room?.getPose(),getTrace:()=>visibleSegments,getCoverage:()=>coveragePoses,score:()=>({...values,total:score(values)}),walkthrough};
 setMotion(reduced);setScreen('cover');document.body.dataset.layout='home';document.body.classList.add('scene-active-home');
-story=createStoryMotion({sections:$$('.scene'),onScene:setScene,onBeforeScene:(from,to)=>{const fixedPhoneHandoff=(from==='heatmap'&&to==='doorway-results')||(from==='doorway-results'&&to==='heatmap');const durations=[transitionTicker.beforeScene(from,to),overview.beforeScene(from,to),componentBands.beforeScene(from,to),fixedPhoneHandoff?phoneMotion.fadeOut(reduced):null].filter(Number.isFinite);return durations.length?Math.max(...durations):null;},onReveal:revealed,onSettleTimeout:()=>{phoneMotion.cancel();planExtraction.settle();},onNavigate:(id,source)=>{if(source!=='auto')autoplay?.activity();},isSettled:()=>planExtraction.isSettled()&&transitionTicker.isSettled()&&phoneSettled()&&overview.isSettled()&&componentBands.isSettled()&&(!room||room.isSettled()),reduced});
+story=createStoryMotion({sections:$$('.scene'),onScene:setScene,onBeforeScene:(from,to)=>{const fixedPhoneHandoff=(from==='heatmap'&&to==='doorway-results')||(from==='doorway-results'&&to==='heatmap')||(from==='share'&&to==='community')||(from==='community'&&to==='share');const durations=[transitionTicker.beforeScene(from,to),overview.beforeScene(from,to),componentBands.beforeScene(from,to),fixedPhoneHandoff?phoneMotion.fadeOut(reduced):null].filter(Number.isFinite);return durations.length?Math.max(...durations):null;},onReveal:revealed,onSettleTimeout:()=>{phoneMotion.cancel();planExtraction.settle();},onNavigate:(id,source)=>{if(source!=='auto')autoplay?.activity();},isSettled:()=>planExtraction.isSettled()&&transitionTicker.isSettled()&&phoneSettled()&&overview.isSettled()&&componentBands.isSettled()&&(!room||room.isSettled()),reduced});
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>story.go(b.dataset.go)));window.__wheelify.go=id=>story.go(id);window.__wheelify.getPacingState=()=>story.getPacingState();window.__wheelify.getAnimation=()=>animation?{index:animation.index,count:animation.events.length}:null;
 try{const {createRoomView}=await import('./room-view.js');room=await createRoomView($('#room-canvas'),spec);roomState='ready';room.setReduced(reduced);room.setMetricFocus(metricFocusFor(scene));room.setPointerEnabled(scene==='home');room.setMode(state[scene].mode);room.setViewTilt(state[scene].layout==='walk'?.28:null);room.setRepresentation('model');room.setWalkView(['walk','blocked','restart'].includes(scene));if(scene==='blocked')seedWalkComplete();if(!document.body.classList.contains('scene-transitioning'))revealed(scene);}catch(error){roomState='failed';$('.stage').classList.add('failed');$('#room-caption').textContent='Saved reconstruction · 3D could not load';console.error(error);}
-for(const c of FURNITURE_CONTROLS)$('#'+c.id).disabled=roomState!=='ready';$('#walk-replay').disabled=roomState!=='ready';$('#restart-replay').disabled=roomState!=='ready';window.__wheelify.roomState=roomState;window.__wheelify.ready=true;resumeFlower();
+for(const c of FURNITURE_CONTROLS)$('#'+c.id).disabled=roomState!=='ready';$('#walk-replay').disabled=roomState!=='ready';$('#restart-replay').disabled=roomState!=='ready';window.__wheelify.roomState=roomState;resumeFlower();
 
 // Optional guided playback is interrupted by genuine exploration, then resumes
 // after an idle/read interval. It never requires a second Play click after a drag.
@@ -302,6 +306,8 @@ function paintReadingProgress(progress){
  $('#pencil-fill').style.transform=`scaleX(${value/100})`;
 }
 function tourUI(s){
+ $('#scene-previous').disabled=scene==='home';
+ $('#scene-next').disabled=scene==='conclusion'||document.body.classList.contains('scene-transitioning');
  if(s.started)paintReadingProgress(s.progress*100);
  const label=s.reduced?'Motion reduced':!s.enabled?(s.ended?'Tour complete':'Manual exploration'):s.waiting?'Explore · resumes shortly':'Guided tour';
  if(label!==lastTourLabel){tourStatus.textContent=label;lastTourLabel=label;}
@@ -324,13 +330,19 @@ function demonstrateFurniture(t,valid){
  // Leave the demonstrated arrangement in place. User edits are never restored.
  return t===1?recalculateFurniture({valid}):undefined;
 }
-autoplay=createStoryAutoplay({clickOnly:true,manualActive:()=>!!animation||nativeFraming.getState().focusing||libraryDemo.getState().running||(nativePhoneVisible()&&nativeMedia.getState().key===state[scene]?.screen&&nativeMedia.getState().playing),ids:$$('.scene').map(s=>s.id),advance:id=>story.go(id,{source:'auto'}),demo:demonstrateScore,
+const STORY_DWELL={home:8820,overview:15280,capture:9560,floorplan:7800,'plan-copy':Infinity,space:2000,walk:16100,blocked:5200,restart:9390,'overview-entry':1660,entrance:3330,heatmap:7230,'doorway-results':14281,'overview-results':2980,components:360,'metric-o':7680,'metric-c':4710,'metric-t':7200,'metric-d':5040,'metric-e':7040,'components-total':3720,score:4300,sensitivity:6890,rearrange:21730,'library-demo':7840,'application-contexts':4150,share:8060,community:7080,conclusion:6200};
+autoplay=createStoryAutoplay({clickOnly:true,completionHold:{overview:{delay:800,complete:()=>overview.isSettled()},space:{delay:2000,complete:()=>true},capture:{delay:0,complete:()=>{const media=nativeMedia.getState();return media.key==='scan'&&(media.held||media.ended||!!media.error);}},components:{delay:1000,complete:()=>componentBands.isSettled()},floorplan:{delay:2000,complete:()=>{
+ const media=nativeMedia.getState();
+ // The prepared plan clip ends with a one-second still hold. Start the
+ // two-second reading interval when motion ends, not when that hold ends.
+ return media.key==='plan'&&!media.busy&&media.held || media.key==='plan'&&media.duration>0&&media.time>=media.duration-1&&!nativeFraming.getState().focusing;
+}}},manualActive:()=>!!animation||nativeFraming.getState().focusing||libraryDemo.getState().running||(nativePhoneVisible()&&nativeMedia.getState().key===state[scene]?.screen&&nativeMedia.getState().playing),ids:$$('.scene').map(s=>s.id),advance:id=>story.go(id,{source:'auto'}),demo:demonstrateScore,
  pauseClock:()=>scene==='plan-copy'||document.body.classList.contains('scene-transitioning'),
  // A click can wait for native evidence; it never pauses or alters that evidence.
  busy:()=>nativePhoneVisible()&&nativeMedia.getState().key===state[scene]?.screen&&
   (nativeMedia.getState().busy||nativeMedia.getState().blocked||nativeFraming.getState().focusing),onState:tourUI,
  // User stopwatch laps, in scene order; plan-copy advances itself on completion.
- dwell:{home:8820,overview:8820,capture:7060,floorplan:7800,'plan-copy':Infinity,space:5780,walk:17100,blocked:6700,restart:11390,'overview-entry':4160,entrance:6330,heatmap:9630,'doorway-results':20350,'overview-results':3480,components:3860,'metric-o':8680,'metric-c':5710,'metric-t':8200,'metric-d':6040,'metric-e':8040,'components-total':3720,score:4800,sensitivity:10390,rearrange:23330,'library-demo':11240,'application-contexts':7150,share:10060,community:8580,conclusion:6200}});
+ dwell:STORY_DWELL});
 autoplay.begin(scene);autoplay.reduce(reduced);autoplay.hide(document.hidden);
 if(!document.body.classList.contains('scene-transitioning'))autoplay.reveal(scene);
 autoplay.enable(false);
@@ -343,6 +355,15 @@ function toggleTour(){
  if(enable)nativeMedia.authorizePlayback();
  autoplay.enable(enable);
 }
+const sceneNavigationIds=$$('.scene').map(node=>node.id);
+function moveScene(direction){
+ const index=sceneNavigationIds.indexOf(scene),next=index+direction;
+ if(next<0||next>=sceneNavigationIds.length)return;
+ if(direction>0&&document.body.classList.contains('scene-transitioning'))return;
+ nativeMedia.authorizePlayback();story.go(sceneNavigationIds[next],{source:'button'});
+}
+$('#scene-previous').addEventListener('click',()=>moveScene(-1));
+$('#scene-next').addEventListener('click',()=>moveScene(1));
 tourControl.addEventListener('click',()=>{if(scene==='home'&&!autoplay.getState().enabled)startTour();else toggleTour();});
 function startTour(){
  if(reduced)setMotion(false);
@@ -352,7 +373,7 @@ function startTour(){
 }
 $('#hero-autoplay').addEventListener('click',startTour);
 const interactive=e=>e.target?.closest?.('input,button,select,textarea,[contenteditable]');
-const tourAction=e=>e.target?.closest?.('#hero-autoplay,#autoplay-toggle');
+const tourAction=e=>e.target?.closest?.('#hero-autoplay,#autoplay-toggle,#scene-previous,#scene-next');
 addEventListener('pointerdown',e=>{if(tourAction(e))return;if(interactive(e))autoplay.hold('pointer-'+e.pointerId);else autoplay.activity();},{passive:true});
 addEventListener('pointerup',e=>autoplay.release('pointer-'+e.pointerId),{passive:true});
 addEventListener('pointercancel',e=>autoplay.release('pointer-'+e.pointerId),{passive:true});
@@ -392,3 +413,7 @@ window.__wheelify.getPreloadedMedia=()=>mediaPreloader.getState();
 // Recover a browser-denied recording on a real gesture, never on a timer.
 addEventListener('click',()=>{if(nativeMedia.getState().blocked)nativeMedia.authorizePlayback();},{capture:true});
 addEventListener('keydown',e=>{if(!e.repeat&&(e.key===' '||e.key==='Enter')&&nativeMedia.getState().blocked)nativeMedia.authorizePlayback();},{capture:true});
+
+// Release the opening cover only after real assets and the title layout are ready.
+if(roomState!=='ready')window.__wheelifyLoading.fail(new Error('Room reconstruction unavailable'));
+else window.__wheelifyLoading.complete({renderReady:room.firstFrame,isSettled:()=>!!document.querySelector('#home .scene-content.is-current')&&!document.body.classList.contains('scene-transitioning')&&room.isSettled(),onReady:()=>{window.__wheelify.ready=true;}});
